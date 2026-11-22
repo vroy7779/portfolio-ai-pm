@@ -1,0 +1,123 @@
+/* Skills: one circle in five segments. Ported from the approved option C mockup.
+   Every value comes from the --e-* tokens in app/e-tokens.css. */
+.sec {
+  position: relative; padding-block: var(--e-space-10);
+  background: var(--e-color-bg); color: var(--e-color-text);
+  font-family: var(--e-font-sans); font-size: var(--e-text-base); line-height: var(--e-leading-normal); letter-spacing: var(--e-tracking-normal);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+.layer { position: relative; z-index: 1; }
+.head { padding-inline: var(--e-space-6); }
+.label { font-size: var(--e-text-xs); color: var(--e-color-text-subtle); margin: 0 0 var(--e-space-3); }
+.title { margin: 0; font-size: var(--e-text-2xl); line-height: var(--e-leading-snug); letter-spacing: var(--e-tracking-heading); font-weight: var(--e-weight-semibold); text-wrap: balance; }
+
+/* three columns on the four guides: parts | the circle (two guide columns) | parts, and 03 under the circle */
+.dia { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); grid-template-rows: auto auto; margin-top: var(--e-space-7); }
+.dial { grid-column: 2; grid-row: 1; padding-inline: var(--e-space-6); }
+.box { position: relative; width: 100%; max-width: 520px; aspect-ratio: 1; margin-inline: auto; }
+.svg { width: 100%; height: 100%; overflow: visible; }
+.blk { position: relative; z-index: 1; padding-inline: var(--e-space-6); min-width: 0; }
+.r1 { grid-column: 3; grid-row: 1; align-self: start; }
+.r2 { grid-column: 3; grid-row: 2; align-self: start; margin-top: var(--e-space-7); }
+.l1 { grid-column: 1; grid-row: 1; align-self: start; }
+.l2 { grid-column: 1; grid-row: 2; align-self: start; margin-top: var(--e-space-7); }
+.bottom { grid-column: 2; grid-row: 2; width: 50%; justify-self: end; align-self: start; margin-top: var(--e-space-7); }
+
+/* the dial: a hairline track, five blue arcs with arrowheads, numerals on the line */
+.track { fill: var(--e-color-bg); stroke: var(--e-color-border); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.inner { fill: none; stroke: var(--e-color-border); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.seg { pointer-events: none; }
+.hit { fill: none; stroke: transparent; stroke-width: 44; pointer-events: stroke; cursor: pointer; }
+.arc { fill: none; stroke: var(--c); stroke-width: 1.5; vector-effect: non-scaling-stroke; transition: opacity var(--e-duration-fast) var(--e-ease-standard); }
+.hot { fill: none; stroke: var(--c); stroke-width: 6; stroke-linecap: butt; opacity: 0; transition: opacity var(--e-duration-fast) var(--e-ease-standard); }
+.arrow { fill: none; stroke: var(--c); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: opacity var(--e-duration-fast) var(--e-ease-standard); }
+.disc { fill: var(--e-color-bg); stroke: var(--c); stroke-width: 1.5; vector-effect: non-scaling-stroke; transition: fill var(--e-duration-fast) var(--e-ease-standard); }
+.numText { font-family: var(--e-font-sans); font-size: 17px; font-weight: 600; fill: var(--ct); letter-spacing: 0.01em; transition: fill var(--e-duration-fast) var(--e-ease-standard); }
+
+/* the centre panel: the active part's skills, stacked so nothing moves */
+.pnls { position: absolute; inset: 22%; display: grid; pointer-events: none; }
+.pnl { grid-area: 1 / 1; align-self: center; opacity: 0; transform: translateY(6px); transition: opacity 200ms var(--e-ease-standard), transform 200ms var(--e-ease-standard); }
+.pnlLabel { display: flex; align-items: baseline; gap: var(--e-space-2); font-size: var(--e-text-xs); color: var(--e-color-text-subtle); margin: 0 0 var(--e-space-3); }
+.pnlN { color: var(--ct); font-weight: var(--e-weight-semibold); }
+.pnlList { display: grid; gap: var(--e-space-2); font-size: var(--e-text-sm); line-height: 1.4; margin: 0; padding: 0; list-style: none; }
+.pnlList li { position: relative; padding-left: var(--e-space-4); text-wrap: pretty; }
+.pnlList li::before { content: ""; position: absolute; left: 0; top: 0.7em; width: 8px; height: 1px; background: var(--c); }
+
+/* parts */
+.blkNum { display: flex; align-items: center; gap: var(--e-space-2); height: 24px; margin: 0; font-size: var(--e-text-xs); font-weight: var(--e-weight-semibold); color: var(--ct); letter-spacing: 0.01em; }
+.name { margin: var(--e-space-2) 0 0; font-size: var(--e-text-md); font-weight: var(--e-weight-semibold); letter-spacing: -0.015em; line-height: 1.25; }
+.btn { display: inline; text-align: left; font: inherit; letter-spacing: inherit; line-height: inherit; color: inherit; background: none; border: 0; padding: 10px 0; margin-block: -10px; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.25em; text-decoration-color: transparent; transition: text-decoration-color 200ms var(--e-ease-standard); }
+/* keyboard focus rings the whole part, so the ring never sits on the text below the name */
+.btn:focus-visible { outline: none; }
+.blk:has(.btn:focus-visible) { outline: 2px solid var(--ct); outline-offset: 4px; border-radius: var(--e-radius-md); }
+.line { margin: var(--e-space-2) 0 0; font-size: var(--e-text-sm); line-height: 1.5; color: var(--e-color-text-muted); text-wrap: pretty; max-width: 30ch; }
+.tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-space-2); margin: var(--e-space-5) 0 0; padding: 0; list-style: none; }
+.tool { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: center; column-gap: var(--e-space-2); height: 32px; min-width: 0; }
+.mark { display: inline-grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 8px; border: var(--e-hairline) solid var(--e-color-border); background: var(--e-color-bg); color: var(--e-color-text); transition: color var(--e-duration-fast) var(--e-ease-standard); }
+.mark svg { width: 14px; height: 14px; }
+.markText { font-size: 0.6875rem; font-weight: var(--e-weight-semibold); letter-spacing: 0.02em; line-height: 1; }
+.toolName { font-size: 0.875rem; font-weight: var(--e-weight-medium); line-height: 1.2; white-space: nowrap; }
+.skillsBlock { display: none; }
+.skillsLabel { margin: 0 0 var(--e-space-2); font-size: var(--e-text-xs); color: var(--e-color-text-subtle); }
+.skills { display: grid; gap: var(--e-space-2); font-size: var(--e-text-sm); line-height: 1.4; margin: 0; padding: 0; list-style: none; }
+.skills li { position: relative; padding-left: var(--e-space-4); text-wrap: pretty; }
+.skills li::before { content: ""; position: absolute; left: 0; top: 0.7em; width: 8px; height: 1px; background: var(--e-color-text-subtle); }
+
+/* leaders: hairline, orthogonal, from each numeral to its part */
+.leads { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 0; }
+.lead { fill: none; stroke: var(--e-color-border-strong); stroke-width: 1; transition: opacity var(--e-duration-fast) var(--e-ease-standard); }
+.leadHot { stroke: var(--c); stroke-width: 1.5; opacity: 0; }
+.leadEnd { fill: var(--e-color-border-strong); }
+.leadEndHot { fill: var(--c); opacity: 0; transition: opacity var(--e-duration-fast) var(--e-ease-standard); }
+
+/* active part (hover, focus or pinned): its arc thickens, its numeral fills, its skills show in the centre */
+.seg[data-on="true"] .hot, .pnl[data-on="true"], .leadHot[data-on="true"], .leadEndHot[data-on="true"] { opacity: 1; transform: none; }
+.seg[data-on="true"] .disc { fill: var(--ct); stroke: var(--ct); }
+.seg[data-on="true"] .numText { fill: #fff; }
+.blk[data-on="true"] .btn { text-decoration-color: var(--c); }
+.blk[data-on="true"] .mark { color: var(--brand, var(--e-color-text)); }
+
+/* entrance: the loop draws once, clockwise from twelve; numerals, leaders and parts follow it round */
+.sec[data-in="false"] .arc { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.sec[data-in="false"] .arrow, .sec[data-in="false"] .num, .sec[data-in="false"] .lead:not(.leadHot), .sec[data-in="false"] .leadEnd:not(.leadEndHot) { opacity: 0; }
+.sec[data-in="false"] .blk { opacity: 0; transform: translateY(8px); }
+.sec[data-in="true"] .arc { stroke-dashoffset: 0; transition: stroke-dashoffset 300ms linear var(--d, 0ms), opacity var(--e-duration-fast) var(--e-ease-standard); }
+.sec[data-in="true"] .arrow, .sec[data-in="true"] .num { opacity: 1; transition: opacity 240ms var(--e-ease-out) calc(var(--d, 0ms) + 200ms); }
+.sec[data-in="true"] .lead:not(.leadHot), .sec[data-in="true"] .leadEnd:not(.leadEndHot) { opacity: 1; transition: opacity 400ms var(--e-ease-out) calc(var(--d, 0ms) + 260ms); }
+.sec[data-in="true"] .blk { opacity: 1; transform: none; transition: opacity 600ms var(--e-ease-out) calc(var(--d, 0ms) + 260ms), transform 600ms var(--e-ease-out) calc(var(--d, 0ms) + 260ms); }
+
+/* while a part is active, the other arcs step back */
+.sec[data-any="true"][data-in] .arc, .sec[data-any="true"][data-in] .arrow { opacity: 0.32; }
+
+@media (max-width: 1199px) {
+  .tools { grid-template-columns: minmax(0, 1fr); gap: var(--e-space-1); }
+}
+
+/* No hover (touch) or 960 and below: no centre panel; a small dial under the heading, skills inline */
+@media (max-width: 960px), (hover: none) {
+  .dia { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; margin-top: var(--e-space-7); }
+  .leads, .pnls { display: none; }
+  .dial { grid-column: 1 / -1; grid-row: auto; padding: 0 var(--e-space-6) var(--e-space-7); }
+  .box { max-width: 220px; margin-inline: 0; }
+  .blk, .bottom { grid-column: auto; grid-row: auto; width: auto; max-width: none; justify-self: stretch; align-self: stretch; margin: 0; padding-block: var(--e-space-6) var(--e-space-8); border-top: var(--e-hairline) solid var(--e-color-border); }
+  .skillsBlock { display: block; margin-top: var(--e-space-5); }
+  .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-space-1) var(--e-space-4); }
+  .btn { cursor: default; }
+  .hit { pointer-events: none; }
+  /* the small dial keeps legible numerals: sizes in its own units, about 13px on screen */
+  .numText { font-size: 40px; }
+  .disc { r: 44px; }
+  .arrow { display: none; }
+  .inner { display: none; }
+}
+@media (max-width: 640px) {
+  .dia { grid-template-columns: minmax(0, 1fr); }
+  .head, .dial, .blk { padding-inline: var(--e-space-4); }
+  .box { max-width: 200px; }
+  .tool { height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sec[data-in="false"] .arc { stroke-dasharray: none; stroke-dashoffset: 0; }
+  .sec[data-in="false"] .arrow, .sec[data-in="false"] .num, .sec[data-in="false"] .lead:not(.leadHot), .sec[data-in="false"] .leadEnd:not(.leadEndHot), .sec[data-in="false"] .blk { opacity: 1; transform: none; }
+  .sec * { transition-duration: 1ms !important; transition-delay: 0ms !important; }
+}

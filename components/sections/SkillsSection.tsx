@@ -1,7 +1,6 @@
 'use client'
 
-import { useRef } from 'react'
-import { motion, useScroll, useSpring, useTransform, type MotionValue } from 'motion/react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { SquareTerminal } from 'lucide-react'
 import {
   siClaude,
@@ -13,21 +12,19 @@ import {
   siMaze,
   siMiro,
   siNotion,
-  siSketch,
   siStorybook,
-  siV0,
   siVercel,
   type SimpleIcon,
 } from 'simple-icons'
-import { useReducedMotion } from '@/hooks/useReducedMotion'
-import { FadeUp } from '@/components/motion/FadeUp'
+import e from '@/components/e/eui.module.css'
+import s from './Skills.module.css'
 
 interface Tool {
   name: string
-  role: string
   /** Official mark; without one, `terminal` shows a glyph, otherwise initials. */
   icon?: SimpleIcon
   terminal?: boolean
+  initials?: string
 }
 
 interface Part {
@@ -48,12 +45,11 @@ const PARTS: Part[] = [
       'Interaction design & prototyping',
     ],
     tools: [
-      { name: 'Notion', role: 'Docs & specs', icon: siNotion },
-      { name: 'Jira', role: 'Delivery', icon: siJira },
-      { name: 'Miro', role: 'Workshops', icon: siMiro },
-      { name: 'Figma', role: 'Interface design', icon: siFigma },
-      { name: 'Framer', role: 'Prototyping', icon: siFramer },
-      { name: 'Sketch', role: 'Interface design', icon: siSketch },
+      { name: 'Notion', icon: siNotion },
+      { name: 'Jira', icon: siJira },
+      { name: 'Miro', icon: siMiro },
+      { name: 'Figma', icon: siFigma },
+      { name: 'Framer', icon: siFramer },
     ],
   },
   {
@@ -61,11 +57,10 @@ const PARTS: Part[] = [
     description: 'Ideas become working software, fast',
     skills: ['AI-native IDEs', 'Prototype to production', 'Solo 0-to-1 shipping'],
     tools: [
-      { name: 'Claude Code', role: 'Agentic coding', icon: siClaude },
-      { name: 'Cursor', role: 'AI-native IDE', icon: siCursor },
-      { name: 'v0', role: 'UI generation', icon: siV0 },
-      { name: 'GitHub', role: 'Source control', icon: siGithub },
-      { name: 'Vercel', role: 'Deploy & host', icon: siVercel },
+      { name: 'Claude Code', icon: siClaude },
+      { name: 'Cursor', icon: siCursor },
+      { name: 'GitHub', icon: siGithub },
+      { name: 'Vercel', icon: siVercel },
     ],
   },
   {
@@ -73,9 +68,9 @@ const PARTS: Part[] = [
     description: 'Decide what AI does alone and where people stay in the loop',
     skills: ['Agentic workflow design', 'Prompt & context engineering', 'Human-in-the-loop'],
     tools: [
-      { name: 'Claude', role: 'AI assistant', icon: siClaude },
-      { name: 'Cursor', role: 'AI-native IDE', icon: siCursor },
-      { name: 'Codex', role: 'Coding agent', terminal: true },
+      { name: 'Claude', icon: siClaude },
+      { name: 'Cursor', icon: siCursor },
+      { name: 'Codex', terminal: true },
     ],
   },
   {
@@ -83,10 +78,10 @@ const PARTS: Part[] = [
     description: 'Tokens and components that keep teams consistent, shipped as production-ready UI',
     skills: ['Token-driven UI', 'Component specs', 'Production-ready UI components in code', 'Data visualization'],
     tools: [
-      { name: 'Storybook', role: 'Component docs', icon: siStorybook },
-      { name: 'Figma', role: 'Libraries & tokens', icon: siFigma },
-      { name: 'Claude Code', role: 'Component builds', icon: siClaude },
-      { name: 'Notion', role: 'Guidelines', icon: siNotion },
+      { name: 'Storybook', icon: siStorybook },
+      { name: 'Figma', icon: siFigma },
+      { name: 'Claude Code', icon: siClaude },
+      { name: 'Notion', icon: siNotion },
     ],
   },
   {
@@ -94,207 +89,331 @@ const PARTS: Part[] = [
     description: 'Every decision tested with real users',
     skills: ['User interviews', 'Usability & A/B testing', 'Behavioral analysis'],
     tools: [
-      { name: 'Maze', role: 'Usability testing', icon: siMaze },
-      { name: 'UserTesting', role: 'Moderated research' },
-      { name: 'Miro', role: 'Synthesis', icon: siMiro },
+      { name: 'Maze', icon: siMaze },
+      { name: 'UserTesting', initials: 'UT' },
+      { name: 'Miro', icon: siMiro },
     ],
   },
 ]
 
-const N = PARTS.length
+/** Where each part sits around the circle: right of it, under it, or left of it. */
+const SIDE: Array<'r1' | 'r2' | 'bottom' | 'l2' | 'l1'> = ['r1', 'r2', 'bottom', 'l2', 'l1']
 
-const EDGE = 0.14 // share of each part's scroll used to fade in / out, inside its own segment
+/** Arc geometry in the 600-unit dial, clockwise from twelve. `hot` is the thick arc shown while a part is active. */
+const SEGS = [
+  { hit: 'M313.5 42.35A258 258 0 0 1 540.86 207.54', hot: 'M320.24 42.8A258 258 0 0 1 538.36 201.27', head: 'M544.31 199.79L540.86 207.54L533.11 204.09', cx: 451.65, cy: 91.27 },
+  { hit: 'M549.21 233.22A258 258 0 0 1 462.36 500.5', hot: 'M550.87 239.77A258 258 0 0 1 467.56 496.18', head: 'M470.80 501.39L462.36 500.5L463.25 492.06', cx: 545.37, cy: 379.73 },
+  { hit: 'M440.52 516.38A258 258 0 0 1 159.48 516.38', hot: 'M434.8 519.98A258 258 0 0 1 165.2 519.98', head: 'M161.24 524.68L159.48 516.38L167.78 514.62', cx: 300, cy: 558 },
+  { hit: 'M137.64 500.5A258 258 0 0 1 50.79 233.22', hot: 'M132.44 496.18A258 258 0 0 1 49.13 239.77', head: 'M43.44 237.46L50.79 233.22L55.03 240.57', cx: 54.63, cy: 379.73 },
+  { hit: 'M59.14 207.54A258 258 0 0 1 286.5 42.35', hot: 'M61.64 201.27A258 258 0 0 1 279.76 42.8', head: 'M280.19 36.67L286.5 42.35L280.82 48.66', cx: 148.35, cy: 91.27 },
+]
 
 /**
- * Each part owns an exclusive slice of the scroll, so two parts are never
- * visible at once: it fades in over the start of its slice and out over the
- * end. `hidden` / `shown` let the same window drive opacity or position.
+ * The ribbon's own hues, one per part, in loop order: violet, pink, orange, amber, periwinkle.
+ * `c` colours lines and shapes (at least 3:1 on white); `ct` is the deeper tone for small text and filled discs (at least 4.5:1).
  */
-function usePartWindow(p: MotionValue<number>, i: number, hidden: number, shown: number) {
-  const s = i / N
-  const e = (i + 1) / N
-  const f = EDGE / N
-  const input = i === 0 ? [0, e - f, e] : i === N - 1 ? [s, s + f, 1] : [s, s + f, e - f, e]
-  const output = i === 0 ? [shown, shown, hidden] : i === N - 1 ? [hidden, shown, shown] : [hidden, shown, shown, hidden]
-  return useTransform(p, input, output)
-}
+const HUES = [
+  { c: '#7E5DFF', ct: '#5B3FE0' },
+  { c: '#E8399A', ct: '#C21F7A' },
+  { c: '#F0592A', ct: '#C2410C' },
+  { c: '#D17B00', ct: '#9A5B00' },
+  { c: '#5B73FF', ct: '#3A4FD6' },
+]
+const hue = (i: number, d?: string) => ({ '--c': HUES[i].c, '--ct': HUES[i].ct, ...(d ? { '--d': d } : {}) }) as CSSProperties
 
-function ToolGlyph({ tool }: { tool: Tool }) {
+const pad = (n: number) => String(n).padStart(2, '0')
+const delay = (i: number) => `${120 + i * 300}ms`
+
+function ToolMark({ tool }: { tool: Tool }) {
+  const style = tool.icon ? ({ '--brand': `#${tool.icon.hex}` } as CSSProperties) : undefined
   if (tool.icon) {
     return (
-      <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5" fill={`#${tool.icon.hex}`}>
-        <path d={tool.icon.path} />
-      </svg>
+      <span className={s.mark} style={style} aria-hidden>
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d={tool.icon.path} />
+        </svg>
+      </span>
     )
   }
-  if (tool.terminal) return <SquareTerminal aria-hidden className="h-5 w-5 text-[var(--ink)]" />
+  if (tool.terminal) {
+    return (
+      <span className={s.mark} aria-hidden>
+        <SquareTerminal size={14} strokeWidth={1.7} />
+      </span>
+    )
+  }
   return (
-    <span aria-hidden className="text-[11px] font-medium text-[var(--ink)]">
-      {tool.name.replace(/[^A-Za-z]/g, '').slice(0, 2)}
+    <span className={`${s.mark} ${s.markText}`} aria-hidden>
+      {tool.initials}
     </span>
   )
 }
 
-function ToolChip({ tool }: { tool: Tool }) {
-  return (
-    <li className="flex items-center gap-3 rounded-[12px] border border-[var(--line-strong)] bg-white p-2 pr-3">
-      <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-[4px] bg-[var(--bg-soft)]">
-        <ToolGlyph tool={tool} />
-      </span>
-      <span className="leading-tight min-w-0">
-        <span className="block text-sm text-[var(--ink)]">{tool.name}</span>
-        <span className="block text-xs text-[var(--text-muted)] truncate">{tool.role}</span>
-      </span>
-    </li>
-  )
+interface Lead {
+  n: number
+  d: string
+  ex: number
+  ey: number
 }
 
 /**
- * One part: copy and its tools side by side. Parts crossfade in their own slice
- * of the scroll; nothing moves except opacity.
+ * Skills, from the approved option C: one circle in five segments. Each part sits beside its segment with its
+ * name, line and tools; hovering or focusing a part (or its segment) shows that part's skills in the centre.
+ * With no hover (touch) or on small screens, the skills are shown inline instead.
  */
-function PartPanel({ part, i, p }: { part: Part; i: number; p: MotionValue<number> }) {
-  const opacity = usePartWindow(p, i, 0, 1)
+export function SkillsSection() {
+  const sec = useRef<HTMLElement>(null)
+  const dia = useRef<HTMLDivElement>(null)
+  const discs = useRef<Array<SVGCircleElement | null>>([])
+  const nums = useRef<Array<HTMLSpanElement | null>>([])
+  const blks = useRef<Array<HTMLElement | null>>([])
 
-  return (
-    <motion.div
-      style={{ opacity }}
-      className="relative grid lg:grid-cols-9 gap-x-12 gap-y-8 items-start lg:items-center"
-    >
-      <div className="lg:col-span-5 relative">
-        <p className="font-mono text-xs text-[var(--text-faint)]">
-          {String(i + 1).padStart(2, '0')} / {String(N).padStart(2, '0')}
-        </p>
-        <h3 className="font-display tracking-display-md text-[clamp(1.9rem,3.3vw,3.25rem)] leading-[1.06] text-[var(--ink)] mt-4">
-          {part.title}
-        </h3>
-        <p className="text-base text-[var(--text-muted)] leading-snug mt-4 max-w-[40ch]">{part.description}</p>
-        <ul className="mt-7 max-w-[44ch]">
-          {part.skills.map((skill) => (
-            <li
-              key={skill}
-              className="flex items-baseline gap-3 py-3 text-[15px] text-[var(--ink)] border-b border-[var(--line)]"
-            >
-              <span aria-hidden className="font-mono text-[var(--text-faint)]">
-                /
-              </span>
-              {skill}
-            </li>
-          ))}
-        </ul>
-      </div>
+  const [inView, setInView] = useState(false)
+  const [wide, setWide] = useState(false)
+  const [resting, setResting] = useState<number | null>(null)
+  const [pinned, setPinned] = useState<number | null>(null)
+  const [preview, setPreview] = useState<number | null>(null)
+  const [leads, setLeads] = useState<Array<Lead & { d_path: string }>>([])
 
-      <div className="lg:col-span-4 relative">
-        <ul aria-label={`${part.title} tools`} className="grid grid-cols-2 gap-3">
-          {part.tools.map((tool) => (
-            <ToolChip key={tool.name} tool={tool} />
-          ))}
-        </ul>
-      </div>
-    </motion.div>
-  )
-}
+  // Hover only exists on a wide, hover-capable screen.
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 961px) and (hover: hover)')
+    const on = () => setWide(mq.matches)
+    on()
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
 
-function PartNav({ title, i, p }: { title: string; i: number; p: MotionValue<number> }) {
-  const opacity = usePartWindow(p, i, 0.35, 1)
-  return (
-    <motion.li style={{ opacity }} className="flex items-baseline gap-4 py-2">
-      <span className="font-mono text-xs text-[var(--text-faint)] w-6 flex-shrink-0">{String(i + 1).padStart(2, '0')}</span>
-      <span className="text-[15px] text-[var(--ink)] leading-snug">{title}</span>
-    </motion.li>
-  )
-}
+  // The loop draws once as the section arrives; at rest the centre shows part 01 so it is never empty.
+  useEffect(() => {
+    const el = sec.current
+    if (!el) return
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!('IntersectionObserver' in window)) {
+      setInView(true)
+      setResting(0)
+      return
+    }
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true)
+          timer = setTimeout(() => setResting(0), reduce ? 0 : 1500)
+          io.disconnect()
+        }
+      },
+      { threshold: 0.2 }
+    )
+    io.observe(el)
+    return () => {
+      io.disconnect()
+      if (timer) clearTimeout(timer)
+    }
+  }, [])
 
-function PinnedSkills() {
-  const ref = useRef<HTMLElement>(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
-  // One smoothed value drives every layer, so nothing jitters independently.
-  const p = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.4, restDelta: 0.0005 })
-  const bar = useTransform(p, [0, 1], [0, 1])
+  // Leader lines: from each numeral out to the column edge, then to the part's number.
+  const drawLeads = useCallback(() => {
+    const root = dia.current
+    if (!root || !wide) {
+      setLeads([])
+      return
+    }
+    const W = root.getBoundingClientRect()
+    const next: Array<Lead & { d_path: string }> = []
+    for (let i = 0; i < PARTS.length; i++) {
+      const disc = discs.current[i]?.getBoundingClientRect()
+      const num = nums.current[i]?.getBoundingClientRect()
+      const blk = blks.current[i]?.getBoundingClientRect()
+      if (!disc || !num || !blk) continue
+      const cx = disc.left + disc.width / 2 - W.left
+      const cy = disc.top + disc.height / 2 - W.top
+      const r = disc.width / 2
+      const ny = num.top + num.height / 2 - W.top
+      const side = SIDE[i]
+      let ex: number
+      let path: string
+      if (side === 'bottom') {
+        ex = num.left - W.left - 8
+        path = `M${cx} ${cy + r}V${ny}H${ex}`
+      } else if (side === 'l1' || side === 'l2') {
+        const edge = blk.right - W.left
+        ex = num.right - W.left + 8
+        path = `M${cx - r} ${cy}H${edge}V${ny}H${ex}`
+      } else {
+        const edge = blk.left - W.left
+        ex = num.left - W.left - 8
+        path = `M${cx + r} ${cy}H${edge}V${ny}H${ex}`
+      }
+      next.push({ n: i, d: delay(i), ex, ey: ny, d_path: path })
+    }
+    setLeads(next)
+  }, [wide])
+
+  useLayoutEffect(() => {
+    drawLeads()
+    const root = dia.current
+    if (!root) return
+    const ro = 'ResizeObserver' in window ? new ResizeObserver(drawLeads) : null
+    ro?.observe(root)
+    document.fonts?.ready.then(drawLeads)
+    return () => ro?.disconnect()
+  }, [drawLeads])
+
+  const active = wide ? (preview ?? pinned ?? resting) : null
+  const togglePin = (i: number) => setPinned((p) => (p === i ? null : i))
 
   return (
     <section
       id="skills"
-      ref={ref}
-      style={{ height: `${N * 100}vh` }}
-      className="relative bg-[var(--bg)] border-t border-[var(--line-strong)]"
+      ref={sec}
+      className={s.sec}
+      aria-labelledby="skills-title"
+      data-in={inView}
+      data-any={active !== null}
     >
-      <div className="sticky top-0 h-screen overflow-hidden">
-        <div className="max-w-[1480px] mx-auto h-full px-5 md:px-8 lg:px-10 pt-24 pb-10 grid lg:grid-cols-12 gap-x-12 gap-y-6 content-start lg:content-stretch">
-          {/* Index */}
-          <div className="lg:col-span-3 flex flex-col">
-            <p className="font-mono text-xs text-[var(--text-faint)]">Skills</p>
-            <h2 className="font-display text-2xl lg:text-[1.75rem] leading-tight text-[var(--ink)] mt-4 max-w-[16ch]">
-              Strategy, design and building. One loop.
-            </h2>
-            <div className="hidden lg:flex mt-10 gap-5">
-              <div className="relative w-px bg-[var(--line-strong)]">
-                <motion.div style={{ scaleY: bar }} className="absolute inset-x-0 top-0 h-full bg-[var(--ink)] origin-top" />
-              </div>
-              <ol>
-                {PARTS.map((part, i) => (
-                  <PartNav key={part.title} title={part.title} i={i} p={p} />
+      <div className={e.guides} />
+      <div className={`${e.container} ${s.layer}`}>
+        <header className={s.head}>
+          <p className={s.label}>Skills</p>
+          <h2 className={s.title} id="skills-title">
+            Strategy, design and building. One loop.
+          </h2>
+        </header>
+
+        <div className={s.dia} ref={dia}>
+          <svg className={s.leads} aria-hidden focusable="false">
+            {leads.map((l) => (
+              <g key={l.n}>
+                {[false, true].map((hot) => (
+                  <g key={String(hot)}>
+                    <path
+                      d={l.d_path}
+                      className={hot ? `${s.lead} ${s.leadHot}` : s.lead}
+                      data-on={hot ? active === l.n : undefined}
+                      style={hue(l.n, l.d)}
+                    />
+                    <circle
+                      cx={l.ex}
+                      cy={l.ey}
+                      r={2.5}
+                      className={hot ? `${s.leadEnd} ${s.leadEndHot}` : s.leadEnd}
+                      data-on={hot ? active === l.n : undefined}
+                      style={hue(l.n, l.d)}
+                    />
+                  </g>
                 ))}
-              </ol>
+              </g>
+            ))}
+          </svg>
+
+          <div className={s.dial}>
+            <div className={s.box}>
+              <svg className={s.svg} viewBox="0 0 600 600" aria-hidden focusable="false">
+                <circle className={s.track} cx={300} cy={300} r={258} />
+                <circle className={s.inner} cx={300} cy={300} r={224} />
+                {SEGS.map((g, i) => (
+                  <g key={i} className={s.seg} data-on={active === i} style={hue(i, delay(i))}>
+                    <path
+                      className={s.hit}
+                      d={g.hit}
+                      onPointerEnter={() => setPreview(i)}
+                      onPointerLeave={() => setPreview(null)}
+                      onClick={() => togglePin(i)}
+                    />
+                    <path className={s.arc} pathLength={1} d={g.hit} />
+                    <path className={s.hot} d={g.hot} />
+                    <path className={s.arrow} d={g.head} />
+                    <g className={s.num}>
+                      <circle
+                        className={s.disc}
+                        ref={(el) => {
+                          discs.current[i] = el
+                        }}
+                        cx={g.cx}
+                        cy={g.cy}
+                        r={21}
+                      />
+                      <text className={s.numText} x={g.cx} y={g.cy} textAnchor="middle" dominantBaseline="central">
+                        {pad(i + 1)}
+                      </text>
+                    </g>
+                  </g>
+                ))}
+              </svg>
+              <div className={s.pnls} aria-hidden>
+                {PARTS.map((part, i) => (
+                  <div key={part.title} className={s.pnl} data-on={active === i} style={hue(i)}>
+                    <p className={s.pnlLabel}>
+                      <span className={s.pnlN}>{pad(i + 1)}</span>Skills
+                    </p>
+                    <ul className={s.pnlList}>
+                      {part.skills.map((skill) => (
+                        <li key={skill}>{skill}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
 
-          {/* Parts share one grid cell, so they can never stack on top of each other's layout */}
-          <div className="lg:col-span-9 grid items-center [&>*]:col-start-1 [&>*]:row-start-1">
-            {PARTS.map((part, i) => (
-              <PartPanel key={part.title} part={part} i={i} p={p} />
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/** Reduced motion: no pinning, no parallax. Every part and its tools, stacked. */
-function StaticSkills() {
-  return (
-    <section id="skills" className="bg-[var(--bg)] border-t border-[var(--line-strong)]">
-      <div className="max-w-[1480px] mx-auto px-5 md:px-8 lg:px-10 py-20 md:py-32">
-        <p className="font-mono text-xs text-[var(--text-faint)] mb-8">Skills</p>
-        <h2 className="font-display tracking-display-md text-[clamp(1.9rem,3.6vw,3.5rem)] leading-[1.08] text-[var(--ink)] max-w-[22ch]">
-          Strategy, design and building. One loop.
-        </h2>
-        <div className="mt-16 grid md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-14">
           {PARTS.map((part, i) => (
-            <FadeUp key={part.title}>
-              <article className="border-t border-[var(--ink)] pt-5">
-                <p className="font-mono text-xs text-[var(--text-faint)] mb-5">{String(i + 1).padStart(2, '0')}</p>
-                <h3 className="font-display text-2xl text-[var(--ink)]">{part.title}</h3>
-                <p className="text-base text-[var(--text-muted)] mt-3">{part.description}</p>
-                <ul className="mt-5">
+            <article
+              key={part.title}
+              ref={(el) => {
+                blks.current[i] = el
+              }}
+              className={`${s.blk} ${s[SIDE[i]]}`}
+              data-on={active === i}
+              aria-labelledby={`skill-${i}-t`}
+              style={hue(i, delay(i))}
+              onPointerEnter={() => setPreview(i)}
+              onPointerLeave={() => setPreview(null)}
+            >
+              <p className={s.blkNum}>
+                <span
+                  ref={(el) => {
+                    nums.current[i] = el
+                  }}
+                >
+                  {pad(i + 1)}
+                </span>
+              </p>
+              <h3 className={s.name} id={`skill-${i}-t`}>
+                <button
+                  type="button"
+                  className={s.btn}
+                  aria-pressed={pinned === i}
+                  aria-describedby={`skill-${i}-s`}
+                  onFocus={() => setPreview(i)}
+                  onBlur={() => setPreview(null)}
+                  onClick={() => togglePin(i)}
+                >
+                  {part.title}
+                </button>
+              </h3>
+              <p className={s.line}>{part.description}</p>
+              <ul className={s.tools} aria-label="Tools">
+                {part.tools.map((tool) => (
+                  <li key={tool.name} className={s.tool}>
+                    <ToolMark tool={tool} />
+                    <span className={s.toolName}>{tool.name}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className={s.skillsBlock} id={`skill-${i}-s`}>
+                <p className={s.skillsLabel}>Skills</p>
+                <ul className={s.skills}>
                   {part.skills.map((skill) => (
-                    <li key={skill} className="py-3 text-[15px] text-[var(--ink)] border-b border-[var(--line)]">
-                      {skill}
-                    </li>
+                    <li key={skill}>{skill}</li>
                   ))}
                 </ul>
-                <ul className="mt-5 flex flex-wrap gap-2">
-                  {part.tools.map((tool) => (
-                    <li
-                      key={tool.name}
-                      className="flex items-center gap-2 rounded-[8px] border border-[var(--line-strong)] px-3 py-2 text-xs text-[var(--ink)]"
-                    >
-                      <ToolGlyph tool={tool} />
-                      {tool.name}
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            </FadeUp>
+              </div>
+            </article>
           ))}
         </div>
       </div>
     </section>
   )
-}
-
-export function SkillsSection() {
-  const reduced = useReducedMotion()
-  return reduced ? <StaticSkills /> : <PinnedSkills />
 }
