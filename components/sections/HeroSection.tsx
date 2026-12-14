@@ -6,17 +6,13 @@ import { useScrollToSection } from '@/providers/LenisProvider'
 import { SilkRibbons } from './SilkRibbons'
 import h from './Hero.module.css'
 
-const PRACTICE = ['Product Designer', 'Product Manager', 'Product Builder', 'Production ready components']
+const ROLES = [['AI Native:', 'Product Manager'], ['Product Builder'], ['Product Owner']]
 
-const STATS = [
-  { value: '9+', label: 'Years in product design & management' },
-  { value: '50+', label: 'Reusable components in a design system' },
-  { value: '20k+', label: 'Enterprise users on the products I designed' },
-]
+const STATS = [{ value: '9+', label: 'Years building B2B, B2C and AI products' }]
 
 /**
  * Hero, ported from the approved Direction E mockup: the words on white at the left, five translucent silk
- * ribbons sweeping down the right, then a strip with the practice and the three headline numbers.
+ * ribbons sweeping down the right, then a strip with the three roles and the years of experience.
  */
 export function HeroSection() {
   const scrollToSection = useScrollToSection()
@@ -29,8 +25,8 @@ export function HeroSection() {
         <div className={`${e.container} ${e.cols} ${h.grid}`}>
           <div className={h.copy}>
             <Reveal as="h1" id="hero-title" className={`${e.display} ${h.headline}`}>
-              I design and build digital experiences that matter, for{' '}
-              <strong>Agentic AI, B2B SaaS, Fintech, Healthcare, Telecom, and B2C</strong> products
+              I define and build AI products that matter, for{' '}
+              <strong>Agentic AI, B2B SaaS, Fintech, Healthcare, Telecom, and B2C</strong> teams
             </Reveal>
             <Reveal delay={120} className={h.actions}>
               <button type="button" className={`${e.btn} ${e.btnPrimary}`} onClick={() => scrollToSection('projects')}>
@@ -48,11 +44,13 @@ export function HeroSection() {
       <div className={h.stripWrap}>
         <div className={e.guides} />
         <div className={`${e.container} ${e.cols} ${h.strip}`}>
-          <ul className={h.practice} aria-label="Practice">
-            {PRACTICE.map((p) => (
-              <li key={p}>{p}</li>
-            ))}
-          </ul>
+          {ROLES.map((lines) => (
+            <p key={lines.join(' ')} className={h.role}>
+              {lines.map((line) => (
+                <span key={line}>{line}</span>
+              ))}
+            </p>
+          ))}
           {STATS.map((stat) => (
             <div key={stat.label} className={e.stat}>
               <span className={e.statNum}>{stat.value}</span>

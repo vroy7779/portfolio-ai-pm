@@ -31,7 +31,7 @@ export function Gap({ children }: { children: string }) {
 }
 
 /** Counts up once when scrolled into view. Static for reduced motion. */
-export function CountUp({ value, suffix = '' }: { value: number; suffix?: string }) {
+export function CountUp({ value, suffix = '', decimals = 0 }: { value: number; suffix?: string; decimals?: number }) {
   const ref = useRef<HTMLSpanElement>(null)
   const inView = useInView(ref, { once: true, margin: '-80px' })
   const reduced = useReducedMotion()
@@ -43,13 +43,13 @@ export function CountUp({ value, suffix = '' }: { value: number; suffix?: string
       setN(value)
       return
     }
-    const controls = animate(0, value, { duration: 1.6, ease: EASE, onUpdate: (v) => setN(Math.round(v)) })
+    const controls = animate(0, value, { duration: 1.6, ease: EASE, onUpdate: (v) => setN(Number(v.toFixed(decimals))) })
     return () => controls.stop()
-  }, [inView, reduced, value])
+  }, [inView, reduced, value, decimals])
 
   return (
     <span ref={ref} className="tabular-nums">
-      {inView || reduced ? n : 0}
+      {(inView || reduced ? n : 0).toFixed(decimals)}
       {suffix}
     </span>
   )
@@ -151,7 +151,7 @@ export function CaseStudyHeader({ company, chapters }: { company: string; chapte
           Case study · {company} · {activeLabel}
         </p>
         <a
-          href="mailto:vroyui@gmail.com"
+          href="mailto:vaibhavroy79@gmail.com"
           className="cursor-pointer inline-flex items-center h-10 px-5 rounded-full border border-[var(--ink)] text-[var(--ink)] text-sm transition-colors duration-200 hover:bg-[var(--ink)] hover:text-white"
         >
           Get in touch

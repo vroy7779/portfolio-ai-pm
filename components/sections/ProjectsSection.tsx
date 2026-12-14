@@ -5,13 +5,9 @@ import { ArrowUpRight, Plus } from 'lucide-react'
 import type { StaticImageData } from 'next/image'
 import { useState } from 'react'
 import Link from 'next/link'
-import { ShellCaseStudySidecar } from '@/components/case-study/ShellCaseStudySidecar'
 import cienaImage from '@/assets/ciena-card.png'
 import bupaImage from '@/assets/2ba33c085c98d8c0e6ba8d03d433fd4f6cea2c45.png'
-import wealthManagementImage from '@/assets/34e612c38fefa484fe0ead49bed826b5c96d5fc6.png'
-import cienaDesignSystemImage from '@/assets/85bdecb474ed5e0fe5da702b77e01ab98b34f80e.png'
-import simplylifeDesignSystemImage from '@/assets/6dd04533e27478f2c5be34374efd8e8d9727127b.png'
-import shellImage from '@/assets/b15d4a876e4af15635c381d5f3539461afef0a0f.png'
+import iqviaImage from '@/assets/iqvia-card.webp'
 import greenwayHealthLogo from '@/assets/gw.png'
 import { ImageWithFallback } from '@/components/figma/ImageWithFallback'
 import { TiltCard } from '@/components/motion/TiltCard'
@@ -22,7 +18,6 @@ import { FadeUp } from '@/components/motion/FadeUp'
 
 
 type ProjectAction =
-  | { type: 'sidecar'; key: 'shell' }
   | { type: 'page'; href: string }
   | { type: 'dropdown'; links: { label: string; url: string }[] }
   | { type: 'none' }
@@ -31,7 +26,6 @@ type ImageSrc = string | StaticImageData
 
 interface FeaturedProject {
   title: string
-  description: { label: string; text: string }[]
   image: ImageSrc
   imagePosition?: 'left-top' | 'center'
   /** False when the image carries branding near its edges that the hover zoom would clip. */
@@ -44,39 +38,28 @@ interface FeaturedProject {
 const featuredProjects: FeaturedProject[] = [
   {
     title: 'Ciena — Agentic AI Network Planning',
-    description: [
-      {
-        label: 'Problem',
-        text: 'Network engineers were planning multi-million-dollar optical infrastructure manually — a fragmented workflow with no shared information architecture, reliant on tribal knowledge.'
-      },
-      {
-        label: 'Approach',
-        text: 'Owned 0-to-1 UX strategy and product design for the B2B SaaS platform that replaced it: user research and contextual inquiry, information architecture, workflow design, interactive prototyping, usability testing, and a scalable design system (50+ reusable components).'
-      },
-      {
-        label: 'Impact',
-        text: '85% faster network creation, 92% fewer real-world errors and outages, user satisfaction nearly doubled (4.8 → 8.7/10).'
-      }
-    ],
     image: cienaImage,
     tiltParallax: false,
-    technologies: ['B2B SaaS', 'AI Agent', 'Dashboard', 'UX/UI', 'Telecommunication'],
+    technologies: ['B2B SaaS', 'Agentic AI', 'Human-in-the-loop', 'Telecommunication'],
     action: { type: 'page', href: '/work/ciena' }
   },
   {
+    title: 'Bupa Arabia — Member Portal & Mobile App',
+    image: bupaImage,
+    technologies: ['Healthcare', 'B2C', 'Insurance', 'Web & Mobile'],
+    action: { type: 'page', href: '/work/bupa' }
+  },
+  {
+    title: 'IQVIA — Agentic AI Product Suite',
+    image: iqviaImage,
+    tiltParallax: false,
+    technologies: ['Healthcare', 'Clinical Research', 'Agentic AI', 'Human-in-the-loop'],
+    action: { type: 'page', href: '/work/iqvia' }
+  },
+  {
     title: 'Agentic AI EHR for Greenway Health',
-    description: [
-      {
-        label: 'Problem',
-        text: "Clinicians using Greenway Health's EHR were losing time to manual documentation and repetitive administrative work that pulled focus away from patient care."
-      },
-      {
-        label: 'Approach',
-        text: 'Designed agentic AI workflows into the EHR — automating documentation, surfacing clinical decision support at the point of care, and keeping a clinician in the loop on every AI-generated recommendation.'
-      }
-    ],
     image: 'https://images.unsplash.com/photo-1666886573531-48d2e3c2b684?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
-    technologies: ['Healthcare', 'AI', 'Agentic AI', 'EHR', 'UX/UI'],
+    technologies: ['Healthcare', 'Agentic AI', 'EHR', 'Human-in-the-loop'],
     action: {
       type: 'dropdown',
       links: [
@@ -88,112 +71,46 @@ const featuredProjects: FeaturedProject[] = [
       ]
     },
     logo: greenwayHealthLogo
-  },
-  {
-    title: 'Bupa Arabia — Insurance Sales & Population Health Management',
-    description: [
-      {
-        label: 'Problem',
-        text: "Bupa Arabia's insurance-purchase journey and health-benefit access were two disconnected experiences, both routing customers to a call center instead of self-service — in a regulated, bilingual (Arabic/English) healthcare market."
-      },
-      {
-        label: 'Approach',
-        text: 'As Lead Product Designer, ran end-to-end UX research, journey mapping, service blueprinting, and usability testing across a B2C insurance sales website and a Population Health Management mobile app — translating regulatory constraints into a unified, bilingual information architecture.'
-      },
-      {
-        label: 'Impact',
-        text: '35% increase in online insurance conversions, 28% fewer support calls, 45% increase in health-service engagement.'
-      }
-    ],
-    image: bupaImage,
-    technologies: ['Healthcare', 'B2C', 'Mobile App', 'Insurance', 'UX/UI'],
-    action: { type: 'page', href: '/work/bupa' }
-  },
-  {
-    title: 'Wealth and Investment management Mobile App',
-    description: [
-      {
-        label: 'Problem',
-        text: "Wealth management apps often bury the one thing users actually open them for — a clear answer to 'how am I doing?' — under dense financial data and disconnected account views."
-      },
-      {
-        label: 'Approach',
-        text: 'Designed a mobile experience around that single job-to-be-done: consolidated portfolio dashboards, data visualization, account aggregation, and a security-first authentication flow built to earn trust before a single transaction happens.'
-      }
-    ],
-    image: wealthManagementImage,
-    technologies: ['Fintech', 'Mobile App', 'Investment', 'UX/UI', 'Data Visualization'],
-    action: {
-      type: 'dropdown',
-      links: [
-        { label: 'Design', url: 'https://www.figma.com/board/Y6ZIR5jFe4QMYFdGRjTifg/Wealth-Management-App?node-id=1-2&t=Bi2ZPIg3LU7aVg6Z-4' },
-        { label: 'Prototype', url: 'https://gift-wheel-54514939.figma.site/' }
-      ]
-    }
-  },
-  {
-    title: 'Shell — Enterprise Operations Applications',
-    description: [
-      {
-        label: 'Problem',
-        text: "Shell's internal applications had evolved independently across business units and 50+ countries, forcing users who touched more than one system to re-learn interaction patterns every time — a scaling problem, not a visual one."
-      },
-      {
-        label: 'Approach',
-        text: 'As Product Designer for enterprise applications, unified supply chain tracking, asset management, e-commerce, brand asset management, and a global careers portal under one consistent design system and information architecture, spanning 10,000+ users.'
-      },
-      {
-        label: 'Impact',
-        text: '30% improvement in operational efficiency, 40% faster onboarding for new users, unified brand management across 50+ countries.'
-      }
-    ],
-    image: shellImage,
-    imagePosition: 'left-top',
-    technologies: ['B2B', 'B2C', 'Oil & Gas', 'Enterprise', 'E-commerce', 'UX/UI'],
-    action: { type: 'sidecar', key: 'shell' }
   }
 ]
 
-interface AdditionalWorkItem {
-  title: string
-  description: string
-  links?: { label: string; url: string }[]
-}
-
-const additionalWork: AdditionalWorkItem[] = [
+const consultingWork = [
   {
-    title: 'PayPal Business (Self-Directed Redesign)',
-    description:
-      'Restructured the information architecture around three core jobs-to-be-done — get paid, track sales, understand customers — through user research with merchants and a streamlined interaction model',
-    links: [{ label: 'Behance', url: 'https://www.behance.net/gallery/169523163/Paypal-Business-App' }]
-  }
-]
-
-const designSystemProjects = [
-  {
-    title: "Ciena's SaaS Design System",
-    description:
-      "The component library and token system behind Ciena's platform — built once and reused across every workflow, so new features shipped consistent by default",
-    image: cienaDesignSystemImage,
-    technologies: ['Design Tokens', 'Components', 'Accessibility', 'Documentation'],
-    live: 'https://www.figma.com/design/oIjXrPXpqFGf4mX38wuRt1/Design-Systems?node-id=2-5412&t=1zAWu8Fhw2s7sNtU-4'
+    name: 'Verizon — 5G sales and rollout',
+    text: 'Owned the product experience for consumer and business purchase journeys and the internal sales platforms. Discovery with customers set which flows were fixed first. 2020 – 2022',
   },
   {
-    title: 'Simplylife Mobile app design system',
-    description: 'Component library and design patterns for healthcare applications, ensuring HIPAA compliance and accessibility standards',
-    image: simplylifeDesignSystemImage,
-    technologies: ['Components', 'Healthcare', 'HIPAA', 'Patterns'],
-    live: 'https://xd.adobe.com/view/e6dfd4da-8735-4b27-a2ff-582f6dab3570-b38c/screen/c35951e0-5c51-45ae-b34b-627e6fe1e6d0?fullscreen'
-  }
+    name: 'ADCB Simplify — Banking payments app, UAE',
+    text: 'Sole product and design lead, balancing quick everyday payments against the confirmations a regulated bank has to show. 2021 – 2023',
+  },
+]
+
+const earlierRoles = [
+  {
+    name: 'Cisco — Product Manager',
+    text: 'Enterprise IoT applications for connected machines, connected roadways and IoT security: operator workflows, user scenarios and product requirements. 2019 – 2020',
+  },
+  {
+    name: 'PayPal — Product Manager (UX)',
+    text: 'Led product experience strategy for the PayPal Business redesign, restructuring navigation around three core user jobs. 2018 – 2019',
+  },
+  {
+    name: 'UnitedHealth Group — BA / UX Engineer',
+    text: 'Turned state policy into business rules and requirements for a child support application, then built its forms in React. 2018',
+  },
+  {
+    name: 'Ford — Product Engineer (React)',
+    text: 'Built FordPass features for connected-car owners in React Native and React. 2017 – 2018',
+  },
 ]
 
 // Longer write-ups of current work, shown behind a disclosure so the blocks stay quiet.
 const CURRENT_WORK: Record<string, { heading: string; paragraphs: string[] }> = {
   'Agentic AI EHR for Greenway Health': {
-    heading: 'AI-Enabled EHR',
+    heading: 'AI-enabled EHR',
     paragraphs: [
-      "At Greenway Health, I've worked on an AI-enabled EHR product that captures doctor-patient conversations and supports the workflows that follow, including medications, tests, procedures, patient records, and ongoing communication between doctors and patients.",
-      'The interesting UX challenge is connecting the conversation to the broader care journey. Capturing what was said is only one part of the problem; the information needs to support clinical workflows and help keep doctors and patients aligned. The experience also considers patient behaviour and follow-up, helping patients stay on track with medication, dietary guidance, and care plans. Designing this requires understanding the needs of both clinicians and patients and making sure AI supports their workflows rather than adding another layer of complexity.',
+      'The product captures doctor-patient conversations and turns them into follow-up work: medications, tests, procedures, records and messages to the patient. Clinicians review and approve all of it.',
+      'In the patient app, the product question was where an AI agent actually helps with medication, diet and care-plan follow-up. Both apps went from concept to a tested prototype.',
     ],
   },
 }
@@ -253,28 +170,27 @@ const KPIS: Record<string, string[]> = {
     '92% fewer errors & outages',
     'Satisfaction 4.8 → 8.7 / 10',
   ],
+  'IQVIA — Agentic AI Product Suite': [
+    '43% more user activity',
+    '87% less onboarding drop-off',
+    '4 specialised agents deployed',
+  ],
+  'Bupa Arabia — Member Portal & Mobile App': [
+    '35% more online conversions',
+    '28% fewer support calls',
+    '45% more health-service engagement',
+  ],
 }
 
 // One short, plain blurb per featured project (same order as `featuredProjects`).
 const BLURBS = [
-  'Owned 0-to-1 UX strategy and product design for the platform that replaced manual optical network planning',
-  'Agentic AI workflows inside the EHR: automating documentation and surfacing decision support, with the clinician in the loop on every recommendation',
-  'Led UX across a bilingual insurance sales site and a health-management app, moving customers from the call center to self-service. Online conversions up 35%, support calls down 28%.',
-  'A mobile experience built around one question: how am I doing? Consolidated portfolios, data visualization and a security-first sign-in flow',
-  "Unified supply chain, asset management, e-commerce and careers apps across 50+ countries under one design system. 30% more operational efficiency and 40% faster onboarding for 10,000+ users.",
+  'Owned the platform from its first version to an agentic AI product: discovery, agent autonomy and approvals, backlog and success measures',
+  'Led the member web portal and app for one of Saudi Arabia’s largest health insurers, moving members from the call center to self-service',
+  'Brought specialised AI agents to four products across clinical trials, forecasting, payments and patient monitoring, owning discovery, requirements, workflow design and architecture decisions with engineering',
+  'Shaped an EHR where AI turns doctor-patient conversations into follow-up work, with clinicians approving all of it',
 ]
 
-function ProjectBlock({
-  project,
-  index,
-  blurb,
-  onOpenSidecar,
-}: {
-  project: FeaturedProject
-  index: number
-  blurb: string
-  onOpenSidecar: (key: 'shell') => void
-}) {
+function ProjectBlock({ project, index, blurb }: { project: FeaturedProject; index: number; blurb: string }) {
   const flipped = index % 2 === 1
   const action = project.action
 
@@ -297,16 +213,6 @@ function ProjectBlock({
             </ul>
           )}
           <p className="text-xs text-[var(--text-faint)] mt-5">{project.technologies.join(' · ')}</p>
-
-          {action.type === 'sidecar' && (
-            <button
-              onClick={() => onOpenSidecar(action.key)}
-              className="cursor-pointer group mt-8 inline-flex items-center gap-2 h-12 px-8 rounded-full bg-[var(--ink)] text-white text-sm transition-colors duration-200 hover:bg-[#3a3a3a]"
-            >
-              See case study
-              <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </button>
-          )}
 
           {action.type === 'page' && (
             <Link
@@ -409,50 +315,24 @@ function ArchiveList({ title, items }: { title: string; items: { name: string; t
 }
 
 export function ProjectsSection() {
-  const [openSidecar, setOpenSidecar] = useState<'shell' | null>(null)
-
   return (
     <section id="projects" className="bg-[var(--bg)]">
       <div className="max-w-[1480px] mx-auto px-5 md:px-8 lg:px-10">
         <div className="pt-10 pb-2 border-t border-[var(--line-strong)]">
-          <p className="font-mono text-xs text-[var(--text-faint)] pt-5">Selected work</p>
+          <p className="font-mono text-xs text-[var(--text-faint)] pt-5">Selected product work</p>
         </div>
 
         <div>
           {featuredProjects.map((project, i) => (
-            <ProjectBlock
-              key={project.title}
-              project={project}
-              index={i}
-              blurb={BLURBS[i] ?? ''}
-              onOpenSidecar={setOpenSidecar}
-            />
+            <ProjectBlock key={project.title} project={project} index={i} blurb={BLURBS[i] ?? ''} />
           ))}
         </div>
 
         <div className="grid lg:grid-cols-2 gap-x-16 gap-y-20 pt-16 md:pt-24 pb-24 md:pb-36 border-t border-[var(--line-strong)]">
-          <ArchiveList
-            title="Design systems"
-            items={designSystemProjects.map((d) => ({
-              name: d.title,
-              text: d.description,
-              href: d.live !== '#' ? d.live : undefined,
-              linkLabel: 'View',
-            }))}
-          />
-          <ArchiveList
-            title="Additional work"
-            items={additionalWork.map((w) => ({
-              name: w.title,
-              text: w.description,
-              href: w.links?.[0]?.url,
-              linkLabel: w.links?.[0]?.label,
-            }))}
-          />
+          <ArchiveList title="More consulting work" items={consultingWork} />
+          <ArchiveList title="Earlier roles" items={earlierRoles} />
         </div>
       </div>
-
-      <ShellCaseStudySidecar isOpen={openSidecar === 'shell'} onClose={() => setOpenSidecar(null)} />
     </section>
   )
 }

@@ -28,10 +28,10 @@ import healthDashboardImage from '@/assets/3f43566ae36aa5da9153dad1c0eda9a59402c
 const CHAPTERS = [
   { id: 'overview', label: 'Overview' },
   { id: 'problem', label: 'The problem' },
-  { id: 'research', label: 'Research' },
-  { id: 'define', label: 'Define' },
-  { id: 'design', label: 'Design' },
-  { id: 'testing', label: 'Testing' },
+  { id: 'research', label: 'Discovery' },
+  { id: 'define', label: 'Strategy' },
+  { id: 'design', label: 'Product' },
+  { id: 'testing', label: 'Validation' },
   { id: 'impact', label: 'Impact' },
 ]
 
@@ -42,40 +42,42 @@ const STATS = [
 ]
 
 const JOBS = [
-  {
-    title: 'Sell',
-    text: 'Help people compare plans and buy health insurance online, without a call to the center.',
-  },
-  {
-    title: 'Serve',
-    text: 'Give members easy access to their benefits, providers, appointments and personalised recommendations.',
-  },
-  {
-    title: 'Comply',
-    text: 'Meet healthcare regulations and data privacy requirements, in Arabic and in English.',
-  },
+  { title: 'Acquire', text: 'Let people compare plans and buy cover online, without a call to the center.' },
+  { title: 'Serve', text: 'Let members onboard, manage a policy, submit and track claims and use their health benefits themselves.' },
+  { title: 'Comply', text: 'Do both within healthcare regulation and data privacy requirements, in Arabic and in English.' },
 ]
 
 const METHODS = [
   {
     title: 'User interviews and surveys',
-    text: 'In-depth conversations with prospective buyers and existing members, to understand needs, motivations and pain points around insurance shopping and health service preferences.',
+    text: 'Conversations with prospective buyers and existing members about what stopped them buying, and what they needed from their cover afterwards.',
   },
   {
-    title: 'Journey mapping',
-    text: 'Mapped end-to-end customer journeys for insurance purchase and health management, identifying touchpoints, emotions and opportunities.',
+    title: 'Journey mapping with the business',
+    text: 'Mapped the whole member journey with Bupa’s business teams before building anything, which showed where members were calling support because the app couldn’t answer them.',
   },
   {
     title: 'Behavioural analysis',
-    text: 'Analysed user behaviour patterns and pain points in the current processes, to guide simplification.',
+    text: 'Analysed how people moved through the existing processes, to find the steps worth simplifying.',
   },
   {
     title: 'Regulatory review',
-    text: 'Reviewed healthcare regulations and data privacy requirements, so the design solutions would be compliant as well as high quality.',
+    text: 'Reviewed healthcare regulation and data privacy requirements early, so compliance shaped the scope instead of blocking a release.',
   },
 ]
 
-const DEFINE_ARTIFACTS = ['User personas', 'Journey maps', 'Service blueprints', 'Information architecture', 'Key flows']
+const DECISIONS = [
+  { title: 'One journey', text: 'Treat buying cover and using it as one member journey, not two separate products.' },
+  { title: 'Self-service', text: 'Target the points where members had to call because the product had no answer.' },
+  { title: 'Scope', text: 'Buying cover online, onboarding, managing a policy, and submitting and tracking claims.' },
+  { title: 'Bilingual', text: 'Deliver Arabic and English on one design system, as equal experiences.' },
+]
+
+const MEASURES = [
+  { title: 'Online conversion', text: 'Are more people completing a purchase without help?' },
+  { title: 'Support calls', text: 'Are members finding the answer in the product?' },
+  { title: 'Health-service engagement', text: 'Are members using the benefits they already have?' },
+]
 
 const APP_GALLERY: ImageSrc[] = [
   bupaAppImage1,
@@ -102,29 +104,30 @@ export function BupaCaseStudy() {
 
       <main id="main">
         {/* Overview */}
-        <section id="overview" className="pt-32 md:pt-40 pb-16 md:pb-24 bg-[var(--bg)]">
+        <section id="overview" className="pt-32 md:pt-40 bg-[var(--bg)]">
           <div className="max-w-[1480px] mx-auto px-5 md:px-8 lg:px-10">
             <div className="grid lg:grid-cols-12 gap-x-12 gap-y-14 items-center">
               <div className="lg:col-span-6">
-                <p className="font-mono text-xs text-[var(--text-faint)]">Case study 03 · Bupa Arabia · Healthcare, B2C</p>
+                <p className="font-mono text-xs text-[var(--text-faint)]">Case study 02 · Bupa Arabia · Healthcare, B2C</p>
                 <h1 className="font-display tracking-display-lg text-[clamp(2.4rem,5vw,4.5rem)] leading-[1.04] text-[var(--ink)] mt-6">
                   <RiseText onMount delay={0.1}>
-                    Insurance sales and population health management
+                    Moving health insurance members from the call center to self-service
                   </RiseText>
                 </h1>
                 <FadeUp delay={0.2}>
                   <p className="text-lg text-[var(--text-muted)] leading-relaxed mt-8 max-w-[52ch]">
-                    Bupa Arabia needed two products doing fundamentally different jobs: sell health insurance online, and
-                    help existing members use their benefits day to day. I led end-to-end design for both, a B2C
-                    insurance sales website and a Population Health Management mobile app, in Arabic and English.
+                    One of Saudi Arabia&rsquo;s largest health insurers needed to sell cover online and help members use it
+                    day to day. I led the member web portal and app, from mapping the member journey to delivery in Arabic
+                    and English.
                   </p>
                 </FadeUp>
                 <FadeUp delay={0.3}>
                   <dl className="mt-10 grid sm:grid-cols-2 gap-x-10 gap-y-6 border-t border-[var(--line-strong)] pt-6 max-w-[620px]">
                     {[
-                      ['Role', 'Lead Product Designer, web and mobile'],
-                      ['Product', 'B2C insurance sales website and a Population Health Management mobile app'],
-                      ['Key goals', 'Simplify purchase, improve engagement, ensure compliance, support Arabic and English'],
+                      ['Role', 'Product Owner/Designer'],
+                      ['Product', 'Member web portal and mobile app'],
+                      ['Scope', 'Buying cover, onboarding, policy management, claims'],
+                      ['Timeline', '2022 – 2023'],
                     ].map(([k, v]) => (
                       <div key={k}>
                         <dt className="text-xs text-[var(--text-faint)] mb-1">{k}</dt>
@@ -166,24 +169,23 @@ export function BupaCaseStudy() {
         <Chapter id="problem" index="01" title="The problem">
           <FadeUp>
             <p className="font-display tracking-display-md text-[clamp(1.6rem,2.8vw,2.5rem)] leading-[1.15] text-[var(--ink)] max-w-[28ch]">
-              Buying insurance and using it were two disconnected experiences, and both ended in a phone call
+              Buying cover and using it were disconnected, and both ended in a phone call
             </p>
           </FadeUp>
           <FadeUp delay={0.1}>
             <div className="mt-10 grid md:grid-cols-2 gap-x-12 gap-y-6 text-base text-[var(--text-muted)] leading-relaxed">
               <p>
-                Bupa Arabia&rsquo;s insurance-purchase journey and its health-benefit access were separate experiences.
-                Both routed customers to a call center instead of letting them help themselves.
+                Members could not get what they needed on their own. Both the purchase journey and access to health
+                benefits routed people to a call center, which slowed sales and added cost to serve.
               </p>
               <p>
                 It is a regulated healthcare market, and a bilingual one, with Arabic and English users expecting the
-                same quality. The design had to turn regulatory constraints into a single, unified information
-                architecture.
+                same quality.
               </p>
             </div>
           </FadeUp>
           <FadeUp delay={0.15}>
-            <p className="font-mono text-xs text-[var(--text-faint)] mt-16">The products had to do three jobs</p>
+            <p className="font-mono text-xs text-[var(--text-faint)] mt-16">The product had three jobs</p>
             <ul className="mt-4 border-t border-[var(--line-strong)]">
               {JOBS.map((job, i) => (
                 <li
@@ -199,14 +201,14 @@ export function BupaCaseStudy() {
           </FadeUp>
           <FadeUp delay={0.1}>
             <p className="mt-10 text-base text-[var(--text-muted)] max-w-[60ch] leading-relaxed">
-              <span className="text-[var(--ink)]">Goal.</span> Simplify the insurance purchase journey and enable easy
-              access to health services and benefits.
+              <span className="text-[var(--ink)]">Goal.</span> Grow online sales and let members serve themselves, without
+              breaking regulation.
             </p>
           </FadeUp>
         </Chapter>
 
         {/* 02 Research */}
-        <Chapter id="research" index="02" title="Research">
+        <Chapter id="research" index="02" title="Discovery">
           <div className="grid md:grid-cols-[auto_1fr] gap-x-14 gap-y-6 items-end">
             <FadeUp>
               <p className="font-display tracking-display-lg text-[clamp(5rem,12vw,9rem)] leading-[0.85] text-[var(--ink)]">
@@ -216,8 +218,8 @@ export function BupaCaseStudy() {
             </FadeUp>
             <FadeUp delay={0.1}>
               <p className="text-base text-[var(--text-muted)] leading-relaxed max-w-[58ch]">
-                Research into customer needs across insurance purchase and health management, with interviews alongside
-                quantitative data from 200+ users.
+                Discovery across buying and using cover, pairing interviews with quantitative data from 200+ users to
+                decide where the product had to change.
               </p>
             </FadeUp>
           </div>
@@ -238,24 +240,30 @@ export function BupaCaseStudy() {
         </Chapter>
 
         {/* 03 Define */}
-        <Chapter id="define" index="03" title="Define">
+        <Chapter id="define" index="03" title="Strategy">
           <FadeUp>
             <p className="font-display tracking-display-md text-[clamp(1.6rem,2.8vw,2.5rem)] leading-[1.15] text-[var(--ink)] max-w-[30ch]">
-              One picture of the customer, from first quote to everyday care
+              Solve what members were calling about, on one journey from first quote to claim
             </p>
           </FadeUp>
           <FadeUp delay={0.1}>
-            <p className="mt-8 text-base text-[var(--text-muted)] leading-relaxed max-w-[62ch]">
-              I turned the research into the artefacts the team could build from, and defined the information
-              architecture and key flows that tie the website and the app together.
-            </p>
-            <ul className="mt-8 flex flex-wrap gap-3">
-              {DEFINE_ARTIFACTS.map((a) => (
-                <li
-                  key={a}
-                  className="rounded-[8px] border border-[var(--line-strong)] px-4 py-2 text-sm text-[var(--ink)]"
-                >
-                  {a}
+            <p className="font-mono text-xs text-[var(--text-faint)] mt-16">Product decisions</p>
+            <ul className="mt-4 border-t border-[var(--line-strong)]">
+              {DECISIONS.map((row) => (
+                <li key={row.title} className="grid md:grid-cols-[260px_1fr] gap-x-6 gap-y-1 py-6 border-b border-[var(--line)] items-baseline">
+                  <span className="font-display tracking-display-md text-2xl text-[var(--ink)]">{row.title}</span>
+                  <span className="text-[15px] text-[var(--text-muted)]">{row.text}</span>
+                </li>
+              ))}
+            </ul>
+          </FadeUp>
+          <FadeUp delay={0.1}>
+            <p className="font-mono text-xs text-[var(--text-faint)] mt-16">How success was measured</p>
+            <ul className="mt-4 border-t border-[var(--line-strong)]">
+              {MEASURES.map((row) => (
+                <li key={row.title} className="grid md:grid-cols-[260px_1fr] gap-x-6 gap-y-1 py-6 border-b border-[var(--line)] items-baseline">
+                  <span className="font-display tracking-display-md text-2xl text-[var(--ink)]">{row.title}</span>
+                  <span className="text-[15px] text-[var(--text-muted)]">{row.text}</span>
                 </li>
               ))}
             </ul>
@@ -263,11 +271,11 @@ export function BupaCaseStudy() {
         </Chapter>
 
         {/* 04 Design */}
-        <Chapter id="design" index="04" title="Design">
+        <Chapter id="design" index="04" title="Product">
           <FadeUp>
             <p className="text-base text-[var(--text-muted)] leading-relaxed max-w-[62ch]">
-              Wireframes and high-fidelity mockups, then interactive prototypes for web and mobile with bilingual
-              support. Select any screen to view it larger.
+              What members can now do on their own, across web and mobile, in both languages. Select any screen to view
+              it larger.
             </p>
           </FadeUp>
 
@@ -277,11 +285,11 @@ export function BupaCaseStudy() {
                 <div className="lg:sticky lg:top-28">
                   <p className="font-mono text-xs text-[var(--text-faint)]">01 / 02</p>
                   <h3 className="font-display tracking-display-md text-2xl md:text-3xl text-[var(--ink)] mt-4">
-                    Mobile app
+                    Buying and managing cover
                   </h3>
                   <p className="text-[15px] text-[var(--text-muted)] leading-relaxed mt-4 max-w-[40ch]">
-                    An interface for comparing and selecting insurance plans: side-by-side comparison, clear benefit
-                    breakdowns and a simplified purchase flow.
+                    Plans compared side by side with clear benefit breakdowns and a shorter purchase flow, then policy
+                    management and claims tracking in the same app.
                   </p>
                 </div>
               </div>
@@ -317,11 +325,11 @@ export function BupaCaseStudy() {
                 <div className="lg:sticky lg:top-28">
                   <p className="font-mono text-xs text-[var(--text-faint)]">02 / 02</p>
                   <h3 className="font-display tracking-display-md text-2xl md:text-3xl text-[var(--ink)] mt-4">
-                    Health services dashboard
+                    Using health benefits
                   </h3>
                   <p className="text-[15px] text-[var(--text-muted)] leading-relaxed mt-4 max-w-[40ch]">
-                    A dashboard giving members access to their health benefits, service providers, appointment booking
-                    and personalised recommendations, in Arabic and English.
+                    One place for benefits, service providers, appointment booking and personalised recommendations, so
+                    members have a reason to come back between claims.
                   </p>
                   <a
                     href="https://www.figma.com/proto/HePfxN9rnLzxlk2Ut7iFoG/Bupa_B2C_Final?page-id=13982%3A87292&node-id=13982-91703&viewport=5667%2C707%2C0.25&t=tEWACqcisaHU2kZ7-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=13982%3A91703&hide-ui=1"
@@ -355,15 +363,15 @@ export function BupaCaseStudy() {
         </Chapter>
 
         {/* 05 Testing */}
-        <Chapter id="testing" index="05" title="Testing">
+        <Chapter id="testing" index="05" title="Validation">
           <FadeUp>
             <p className="font-display tracking-display-md text-[clamp(1.6rem,2.8vw,2.5rem)] leading-[1.15] text-[var(--ink)] max-w-[28ch]">
-              The critical flows were tested, then tested again
+              Critical flows were proven before they were scaled
             </p>
           </FadeUp>
           <FadeUp delay={0.1}>
             <p className="mt-8 text-base text-[var(--text-muted)] leading-relaxed max-w-[62ch]">
-              I ran usability and A/B testing on the critical flows, and refined the design based on what I saw.
+              Usability and A/B testing on the critical flows decided what was changed before and after release.
             </p>
           </FadeUp>
         </Chapter>

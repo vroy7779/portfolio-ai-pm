@@ -23,9 +23,9 @@ const monaSans = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://vaibhavroy.com'),
-  title: 'Vaibhav Roy — Product Designer, Manager & Builder',
+  title: 'Vaibhav Roy — AI Native Product Manager & Product Builder',
   description:
-    'Product designer, manager, and builder — 9+ years shaping AI-native, enterprise-grade software across fintech, healthcare, B2B SaaS, and telecom.',
+    'AI Native Product Manager and product builder. 9+ years building B2B, B2C and AI products across telecom, healthcare and fintech.',
   robots: {
     index: true,
     follow: true,

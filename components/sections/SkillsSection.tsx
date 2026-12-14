@@ -4,16 +4,13 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { SquareTerminal } from 'lucide-react'
 import {
   siClaude,
+  siConfluence,
   siCursor,
   siFigma,
-  siFramer,
-  siGithub,
   siJira,
-  siMaze,
+  siLucid,
   siMiro,
-  siNotion,
-  siStorybook,
-  siVercel,
+  siReact,
   type SimpleIcon,
 } from 'simple-icons'
 import e from '@/components/e/eui.module.css'
@@ -36,62 +33,51 @@ interface Part {
 
 const PARTS: Part[] = [
   {
-    title: 'Product Strategy, Management and Design',
-    description: 'Frame the problem, set the metrics, own the roadmap, then design it end to end',
-    skills: [
-      'Roadmapping & prioritization',
-      'PRDs, outcome metrics & KPIs',
-      'Information architecture & journey mapping',
-      'Interaction design & prototyping',
-    ],
+    title: 'Discovery & Problem Framing',
+    description: 'Find the problem worth solving before anyone builds',
+    skills: ['Stakeholder & user interviews', 'Jobs-to-be-done', 'Journey & process mapping', 'Opportunity identification'],
     tools: [
-      { name: 'Notion', icon: siNotion },
-      { name: 'Jira', icon: siJira },
       { name: 'Miro', icon: siMiro },
-      { name: 'Figma', icon: siFigma },
-      { name: 'Framer', icon: siFramer },
+      { name: 'Lucidchart', icon: siLucid },
     ],
   },
   {
-    title: 'AI-Native Building',
-    description: 'Ideas become working software, fast',
-    skills: ['AI-native IDEs', 'Prototype to production', 'Solo 0-to-1 shipping'],
+    title: 'Product Strategy & Prioritisation',
+    description: 'Turn insight into a roadmap, requirements and a clear backlog',
+    skills: ['Outcome-driven roadmaps', 'PRDs, user stories & acceptance criteria', 'Backlog prioritisation', 'Build-vs-buy decisions'],
     tools: [
-      { name: 'Claude Code', icon: siClaude },
-      { name: 'Cursor', icon: siCursor },
-      { name: 'GitHub', icon: siGithub },
-      { name: 'Vercel', icon: siVercel },
+      { name: 'Jira', icon: siJira },
+      { name: 'Confluence', icon: siConfluence },
+      { name: 'Miro', icon: siMiro },
     ],
   },
   {
-    title: 'Agentic AI & Workflows',
+    title: 'AI Product Management',
     description: 'Decide what AI does alone and where people stay in the loop',
-    skills: ['Agentic workflow design', 'Prompt & context engineering', 'Human-in-the-loop'],
+    skills: ['Agent autonomy & human approval', 'Model benchmarking', 'Latency & inference cost', 'Guardrails & explainability'],
     tools: [
       { name: 'Claude', icon: siClaude },
       { name: 'Cursor', icon: siCursor },
-      { name: 'Codex', terminal: true },
+      { name: 'Figma Make', icon: siFigma },
     ],
   },
   {
-    title: 'Design Systems',
-    description: 'Tokens and components that keep teams consistent, shipped as production-ready UI',
-    skills: ['Token-driven UI', 'Component specs', 'Production-ready UI components in code', 'Data visualization'],
+    title: 'Hands-on Product Building',
+    description: 'Working prototypes that test an idea before it is committed',
+    skills: ['AI-assisted development', 'Functional React prototypes', 'Multi-agent orchestration', 'Designs to working code'],
     tools: [
-      { name: 'Storybook', icon: siStorybook },
-      { name: 'Figma', icon: siFigma },
       { name: 'Claude Code', icon: siClaude },
-      { name: 'Notion', icon: siNotion },
+      { name: 'Cursor', icon: siCursor },
+      { name: 'React', icon: siReact },
     ],
   },
   {
-    title: 'Research & Validation',
-    description: 'Every decision tested with real users',
-    skills: ['User interviews', 'Usability & A/B testing', 'Behavioral analysis'],
+    title: 'Delivery & Validation',
+    description: 'Ship with engineering, then measure what changed',
+    skills: ['Success metrics & funnel analysis', 'Usability & concept testing', 'Agile delivery & sprint planning', 'Stakeholder communication'],
     tools: [
-      { name: 'Maze', icon: siMaze },
-      { name: 'UserTesting', initials: 'UT' },
-      { name: 'Miro', icon: siMiro },
+      { name: 'Jira', icon: siJira },
+      { name: 'Confluence', icon: siConfluence },
     ],
   },
 ]
@@ -277,7 +263,7 @@ export function SkillsSection() {
         <header className={s.head}>
           <p className={s.label}>Skills</p>
           <h2 className={s.title} id="skills-title">
-            Strategy, design and building. One loop.
+            Discovery, AI and building. One loop.
           </h2>
         </header>
 

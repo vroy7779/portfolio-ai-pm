@@ -30,7 +30,7 @@ export function CienaCaseStudySidecar({ isOpen, onClose }: CienaCaseStudySidecar
           value:
             'Enable efficient creation, management, and live monitoring of telecom/submarine optical networks, optimizing for capacity and cost.',
         },
-        { label: 'Tools', value: 'Zoom, Miro, Lucidchart, Figma, Sketch' },
+        { label: 'Tools', value: 'Zoom, Miro, Lucidchart, Figma Make, Sketch' },
         { label: 'Role', value: 'UX Designer, 0→1 through iteration' },
       ]}
       process={[

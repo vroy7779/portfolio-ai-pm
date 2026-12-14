@@ -1,6 +1,5 @@
 'use client'
 
-import { ArrowUpRight } from 'lucide-react'
 import { ImageWithFallback } from '@/components/figma/ImageWithFallback'
 import { ScreenStack } from '@/components/motion/ScreenStack'
 import { FadeUp } from '@/components/motion/FadeUp'
@@ -27,24 +26,26 @@ import networkPlanningImage2 from '@/assets/712b2f37f9ef1185b18343197c32c1a31757
 import networkPlanningImage3 from '@/assets/a688e8d39910904569b341b5d8020436eb3eb006.png'
 import networkPlanningImage4 from '@/assets/618ca1d6699d548f1d73ec1ec029a7c5761f26fe.png'
 
-const DESIGN_SYSTEM_URL =
-  'https://www.figma.com/design/oIjXrPXpqFGf4mX38wuRt1/Design-Systems?node-id=2-5412&t=dZbOtcO51wr7Gae5-4'
-
 const CHAPTERS = [
   { id: 'overview', label: 'Overview' },
   { id: 'problem', label: 'The problem' },
-  { id: 'research', label: 'Research' },
+  { id: 'research', label: 'Discovery' },
   { id: 'define', label: 'Define' },
-  { id: 'design', label: 'Design' },
-  { id: 'testing', label: 'Testing' },
+  { id: 'design', label: 'Product' },
+  { id: 'testing', label: 'Validation' },
   { id: 'impact', label: 'Impact' },
 ]
 
 const STATS = [
-  { value: 85, suffix: '%', label: 'Reduction in network creation time' },
-  { value: 92, suffix: '%', label: 'Fewer real-world network errors and outages' },
-  { value: 46, suffix: '%', label: 'Increase in equipment and network capacity' },
-  { value: 23, suffix: '%', label: 'Increase in equipment sales' },
+  { value: 85, suffix: '%', decimals: 0, label: 'Reduction in network creation time' },
+  { value: 92, suffix: '%', decimals: 0, label: 'Fewer network errors and outages' },
+  { value: 8.7, suffix: '/10', decimals: 1, label: 'User satisfaction, up from 4.8' },
+]
+
+const AI_DECISIONS = [
+  { title: 'Autonomy', text: 'Defined what the agent can do, where its boundaries are and which recommendations need human approval.' },
+  { title: 'Conversation', text: 'Natural-language requests become network plans, with the agent and the network map kept in sync.' },
+  { title: 'Trust', text: 'Set how the product explains itself, shows uncertainty and handles failure, with approval before anything reaches live infrastructure.' },
 ]
 
 const JOBS = [
@@ -108,11 +109,11 @@ export function CienaCaseStudy() {
 
       <main id="main">
         {/* Overview */}
-        <section id="overview" className="pt-32 md:pt-40 pb-16 md:pb-24 bg-[var(--bg)]">
+        <section id="overview" className="pt-32 md:pt-40 bg-[var(--bg)]">
           <div className="max-w-[1480px] mx-auto px-5 md:px-8 lg:px-10">
             <div className="grid lg:grid-cols-12 gap-x-12 gap-y-14 items-center">
               <div className="lg:col-span-6">
-                <p className="font-mono text-xs text-[var(--text-faint)]">Case study 01 · Ciena · B2B SaaS</p>
+                <p className="font-mono text-xs text-[var(--text-faint)]">Case study 01 · Ciena · AI product management</p>
                 <h1 className="font-display tracking-display-lg text-[clamp(2.4rem,5vw,4.5rem)] leading-[1.04] text-[var(--ink)] mt-6">
                   <RiseText onMount delay={0.1}>
                     Real-time optical network creation and management - Agentic AI
@@ -121,16 +122,16 @@ export function CienaCaseStudy() {
                 <FadeUp delay={0.2}>
                   <p className="text-lg text-[var(--text-muted)] leading-relaxed mt-8 max-w-[52ch]">
                     Network engineers were planning multi-million-dollar optical infrastructure by hand, in a fragmented
-                    workflow with no shared information architecture. I led UX end to end for the B2B SaaS platform that
-                    replaced it: research, information architecture and a production design system.
+                    workflow. I owned the platform that replaced it, from its first version to an agentic AI product,
+                    working with Design and engineering teams.
                   </p>
                 </FadeUp>
                 <FadeUp delay={0.3}>
                   <dl className="mt-10 grid sm:grid-cols-2 gap-x-10 gap-y-6 border-t border-[var(--line-strong)] pt-6 max-w-[620px]">
                     {[
-                      ['Role', 'UX Designer, 0→1 through iteration'],
+                      ['Role', 'AI Product Manager / Product Owner'],
                       ['Product', 'B2B SaaS application for telecommunication providers'],
-                      ['Tools', 'Miro, Figma, Figma Make, Claude Code, MCP, React JS'],
+                      ['Tools', 'Jira, Miro, Figma Make, Claude Code, MCP, React'],
                     ].map(([k, v]) => (
                       <div key={k}>
                         <dt className="text-xs text-[var(--text-faint)] mb-1">{k}</dt>
@@ -139,7 +140,7 @@ export function CienaCaseStudy() {
                     ))}
                     <div>
                       <dt className="text-xs text-[var(--text-faint)] mb-1">Timeline</dt>
-                      <dd className="text-[15px] text-[var(--ink)]">2022 – 2026</dd>
+                      <dd className="text-[15px] text-[var(--ink)]">2020 – Present</dd>
                     </div>
                   </dl>
                 </FadeUp>
@@ -157,16 +158,14 @@ export function CienaCaseStudy() {
               </div>
             </div>
 
-            <dl className="mt-20 md:mt-28 grid grid-cols-2 lg:grid-cols-4 border-t border-[var(--line-strong)]">
+            <dl className="mt-20 md:mt-28 grid grid-cols-1 sm:grid-cols-3 border-t border-[var(--line-strong)]">
               {STATS.map((s, i) => (
                 <div
                   key={s.label}
-                  className={`py-6 pr-6 ${i > 0 ? 'lg:pl-6 lg:border-l lg:border-[var(--line)]' : ''} ${
-                    i % 2 === 1 ? 'pl-6 border-l border-[var(--line)]' : ''
-                  }`}
+                  className={`py-6 pr-6 ${i > 0 ? 'sm:pl-6 sm:border-l sm:border-[var(--line)]' : ''}`}
                 >
                   <dd className="font-display tracking-display-md text-5xl md:text-6xl text-[var(--ink)]">
-                    <CountUp value={s.value} suffix={s.suffix} />
+                    <CountUp value={s.value} suffix={s.suffix} decimals={s.decimals} />
                   </dd>
                   <dt className="text-sm text-[var(--text-muted)] mt-3 leading-snug max-w-[24ch]">{s.label}</dt>
                 </div>
@@ -220,7 +219,7 @@ export function CienaCaseStudy() {
         </Chapter>
 
         {/* 02 Research */}
-        <Chapter id="research" index="02" title="Research">
+        <Chapter id="research" index="02" title="Discovery">
           <div className="grid md:grid-cols-[auto_1fr] gap-x-14 gap-y-6 items-end">
             <FadeUp>
               <p className="font-display tracking-display-lg text-[clamp(5rem,12vw,9rem)] leading-[0.85] text-[var(--ink)]">
@@ -230,8 +229,9 @@ export function CienaCaseStudy() {
             </FadeUp>
             <FadeUp delay={0.1}>
               <p className="text-base text-[var(--text-muted)] leading-relaxed max-w-[58ch]">
-                Questions covered their day-to-day network planning process, which was largely manual. Their answers
-                were added to the use cases in Jira, so they stayed in front of the team throughout design.
+                Discovery with network engineers surfaced the workflow inefficiencies and operational bottlenecks,
+                before any opportunity for AI was defined. Their answers went into the use cases in Jira, so they
+                stayed in front of the team.
               </p>
             </FadeUp>
           </div>
@@ -255,14 +255,13 @@ export function CienaCaseStudy() {
         <Chapter id="define" index="03" title="Define">
           <FadeUp>
             <p className="font-display tracking-display-md text-[clamp(1.6rem,2.8vw,2.5rem)] leading-[1.15] text-[var(--ink)] max-w-[30ch]">
-              One map of how people plan, provision and monitor, and an information architecture to hold it
+              Success measures first: creation speed, operational accuracy and user trust
             </p>
           </FadeUp>
           <FadeUp delay={0.1}>
             <p className="mt-8 text-base text-[var(--text-muted)] leading-relaxed max-w-[62ch]">
-              I mapped the complex user journeys for network planning, provisioning and monitoring, then defined the
-              information architecture that connects them, so engineers could move from one job to the next without
-              re-learning the product.
+              I translated user and business needs into workflows, functional specifications and delivery priorities,
+              and managed the backlog and acceptance criteria with engineering.
             </p>
           </FadeUp>
           <FadeUp delay={0.15}>
@@ -285,21 +284,19 @@ export function CienaCaseStudy() {
         </Chapter>
 
         {/* 04 Design */}
-        <Chapter id="design" index="04" title="Design">
+        <Chapter id="design" index="04" title="Product">
           <FadeUp>
             <p className="text-base text-[var(--text-muted)] leading-relaxed max-w-[62ch]">
-              Wireframes and interactive prototypes focused on network topology visualisation, dashboard design and data
-              visualisation for equipment comparison, iterated on with feedback. Select any screen to view it larger.
+              The decisions that shaped the AI product. Select any screen below to view it larger.
             </p>
-            <a
-              href={DESIGN_SYSTEM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="cursor-pointer group mt-8 inline-flex items-center gap-2 h-12 px-8 rounded-full bg-[var(--ink)] text-white text-sm transition-colors duration-200 hover:bg-[#3a3a3a]"
-            >
-              Design system
-              <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </a>
+            <ul className="mt-8 mb-2 border-t border-[var(--line-strong)]">
+              {AI_DECISIONS.map((d) => (
+                <li key={d.title} className="grid md:grid-cols-[220px_1fr] gap-x-6 gap-y-1 py-6 border-b border-[var(--line)] items-baseline">
+                  <span className="font-display tracking-display-md text-2xl text-[var(--ink)]">{d.title}</span>
+                  <span className="text-[15px] text-[var(--text-muted)]">{d.text}</span>
+                </li>
+              ))}
+            </ul>
           </FadeUp>
 
           <div className="mt-16 space-y-24">
@@ -354,27 +351,27 @@ export function CienaCaseStudy() {
         </Chapter>
 
         {/* 05 Testing */}
-        <Chapter id="testing" index="05" title="Testing">
+        <Chapter id="testing" index="05" title="Validation">
           <FadeUp>
             <p className="font-display tracking-display-md text-[clamp(1.6rem,2.8vw,2.5rem)] leading-[1.15] text-[var(--ink)] max-w-[28ch]">
-              Prototypes went in front of the people who would use them
+              Working prototypes before committing engineering
             </p>
           </FadeUp>
           <FadeUp delay={0.1}>
             <p className="mt-8 text-base text-[var(--text-muted)] leading-relaxed max-w-[62ch]">
-              I ran usability testing on the prototypes with target users, and carried what I learned back into the
-              design.
+              I built functional React prototypes with Claude Code to validate concepts with users and
+              leadership before committing to implementation.
             </p>
           </FadeUp>
         </Chapter>
 
         {/* 06 Impact */}
         <Chapter id="impact" index="06" title="Impact">
-          <ul className="grid sm:grid-cols-2 gap-x-12 gap-y-12">
+          <ul className="grid sm:grid-cols-3 gap-x-10 gap-y-12">
             {STATS.map((s) => (
               <li key={s.label} className="border-t border-[var(--ink)] pt-5">
                 <p className="font-display tracking-display-lg text-6xl md:text-7xl text-[var(--ink)]">
-                  <CountUp value={s.value} suffix={s.suffix} />
+                  <CountUp value={s.value} suffix={s.suffix} decimals={s.decimals} />
                 </p>
                 <p className="text-[15px] text-[var(--text-muted)] mt-3 max-w-[30ch] leading-snug">{s.label}</p>
               </li>
@@ -389,15 +386,6 @@ export function CienaCaseStudy() {
             </div>
           </div>
 
-          <ul className="mt-16 border-t border-[var(--line-strong)]">
-            {[
-              'Improved user satisfaction score from 4.8 to 8.7 out of 10',
-            ].map((o) => (
-              <li key={o} className="py-5 border-b border-[var(--line)] text-[15px] text-[var(--ink)]">
-                {o}
-              </li>
-            ))}
-          </ul>
           <FadeUp>
             <p className="mt-10 text-base text-[var(--text-muted)] max-w-[62ch] leading-relaxed">
               <span className="text-[var(--ink)]">How satisfaction was measured.</span> The accounts team reviewed user
